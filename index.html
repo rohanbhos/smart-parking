@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Smart Parking System</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111d30;--panel2:#17253b;--line:#263750;--muted:#9aabc2;--text:#f4f7fb;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--blue:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172c49 0,#08111f 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:18px 15px 30px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 18px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:13px;background:#1e3a5f;display:grid;place-items:center;font-size:23px}
+h1{font-size:18px;margin:0;letter-spacing:.2px} .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.pill{font-size:11px;border:1px solid var(--line);padding:7px 10px;border-radius:30px;color:var(--muted);white-space:nowrap}
+.hero{background:linear-gradient(135deg,#183a5d,#13243b);border:1px solid #2a496a;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 12px 30px #0003}
+.heroTop{display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{font-size:10px;letter-spacing:1.5px;color:#b7cbe3;font-weight:700}
+.hero h2{font-size:25px;margin:8px 0 4px}.hero p{margin:0;color:#ccdaea;font-size:13px}.heroStatus{font-size:12px;padding:7px 10px;border-radius:20px;background:#ffffff18}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0}
+.stat,.section{background:#101c2d;border:1px solid var(--line);border-radius:16px}
+.stat{padding:13px 12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:25px;margin-top:5px}
+.section{padding:15px;margin-top:13px}.sectionHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.section h3{font-size:14px;margin:0}.hint{font-size:10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.slot{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.slot b{font-size:17px}.slot span{font-size:10px;font-weight:700;letter-spacing:.3px}
+.available{border-color:#16834a;background:#0d2b25}.available span{color:#4ade80}
+.occupied{border-color:#7f3038;background:#321b27}.occupied span{color:#fca5a5}
+.fixed{opacity:.86}
+.special{grid-column:span 1}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.gate{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);padding:13px;border-radius:12px}
+.gate strong{display:block;font-size:16px}.gate small{color:var(--muted);font-size:11px}.gateState{font-weight:800;font-size:12px;padding:8px 12px;border-radius:30px;background:#24364e}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+button{border:0;border-radius:12px;padding:13px 10px;font-size:13px;font-weight:750;color:white;background:#2563eb;cursor:pointer}
+button.secondary{background:#24364e;border:1px solid #3b506d}button:disabled{opacity:.45}
+.note{color:var(--muted);font-size:10px;line-height:1.5;margin:11px 2px 0}
+.statusline{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-top:12px}
+@media(max-width:380px){.hero h2{font-size:21px}.slot{padding:10px 5px}.slot b{font-size:15px}.stats{gap:6px}.stat{padding:11px 9px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><div class="logo">🅿️</div><div><h1>SMART PARKING SYSTEM</h1><div class="sub">45° · 60° · 90° PARKING | LIVE MONITOR</div></div></div>
+ <div class="pill">PROJECT DEMO</div>
+</header>
+
+<section class="hero">
+ <div class="heroTop"><div class="eyebrow">ENTRY STATUS</div><div class="heroStatus" id="connectionBadge">NOT CONNECTED</div></div>
+ <h2 id="welcome">WELCOME</h2>
+ <p id="welcomeText">Parking space is available. Please proceed.</p>
+</section>
+
+<div class="stats">
+ <div class="stat"><small>Total slots</small><strong>12</strong></div>
+ <div class="stat"><small>Available</small><strong id="availableCount" style="color:#4ade80">3</strong></div>
+ <div class="stat"><small>Occupied</small><strong id="occupiedCount" style="color:#fca5a5">9</strong></div>
+</div>
+
+<section class="section">
+ <div class="sectionHead"><h3>Parking slot layout</h3><span class="hint">12 TOTAL SPACES</span></div>
+ <div class="grid" id="slots">
+  <div class="slot available" id="slotA1"><b>A1</b><span>AVAILABLE</span></div>
+  <div class="slot occupied fixed"><b>A2</b><span>OCCUPIED</span></div>
+  <div class="slot occupied fixed"><b>A3</b><span>OCCUPIED</span></div>
+  <div class="slot available" id="slotB1"><b>B1</b><span>AVAILABLE</span></div>
+  <div class="slot occupied fixed"><b>B2</b><span>OCCUPIED</span></div>
+  <div class="slot occupied fixed"><b>B3</b><span>OCCUPIED</span></div>
+  <div class="slot available" id="slotC1"><b>C1</b><span>AVAILABLE</span></div>
+  <div class="slot occupied fixed"><b>C2</b><span>OCCUPIED</span></div>
+  <div class="slot occupied fixed"><b>C3</b><span>OCCUPIED</span></div>
+  <div class="slot occupied fixed"><b>C4</b><span>OCCUPIED</span></div>
+  <div class="slot occupied fixed"><b>EV</b><span>OCCUPIED</span></div>
+  <div class="slot occupied fixed"><b>ACCESSIBLE</b><span>OCCUPIED</span></div>
+ </div>
+ <div class="legend"><span><i class="dot" style="background:#22c55e"></i>Available · Live sensor</span><span><i class="dot" style="background:#ef4444"></i>Occupied</span></div>
+</section>
+
+<section class="section">
+ <div class="sectionHead"><h3>Entry gate</h3><span class="hint">SENSOR 4</span></div>
+ <div class="gate"><div><strong>Automatic barrier</strong><small id="gateNote">Waiting for Arduino data</small></div><div class="gateState" id="gateState">CLOSED</div></div>
+</section>
+
+<section class="section">
+ <div class="sectionHead"><h3>Arduino connection</h3><span class="hint">CH340 · 9600 BAUD</span></div>
+ <div class="actions">
+  <button id="connectBtn">Connect Arduino</button>
+  <button class="secondary" id="demoBtn">Start demo mode</button>
+ </div>
+ <div class="statusline"><i class="dot" id="statusDot" style="background:#f59e0b"></i><span id="connectionText">Connect your Arduino using USB OTG, then tap Connect Arduino.</span></div>
+ <p class="note">Connect using Chrome WebUSB. Your adapter was detected as CH340 (1A86:7523). Close Serial USB Terminal before connecting here. Live mode reads PARKING,sensor1,sensor2,sensor3,gate; demo mode is simulated only.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let usbDevice=null, inEndpoint=null, usbInterface=null, reading=false, demoTimer=null, gotData=false;
+function setSlot(id,occupied){const el=$(id);el.classList.toggle('occupied',occupied);el.classList.toggle('available',!occupied);el.querySelector('span').textContent=occupied?'OCCUPIED':'AVAILABLE';}
+function update(a,b,c,gate){
+ setSlot('slotA1',a);setSlot('slotB1',b);setSlot('slotC1',c);
+ const occupied=9+Number(a)+Number(b)+Number(c), available=12-occupied;
+ $('availableCount').textContent=available;$('occupiedCount').textContent=occupied;
+ $('welcome').textContent=available===0?'SORRY, NO SPACE':'WELCOME';
+ $('welcomeText').textContent=available===0?'All monitored parking spaces are occupied. Entry is not permitted.':'Parking space is available. Please proceed.';
+ $('welcome').style.color=available===0?'#fca5a5':'#86efac';
+ $('gateState').textContent=gate?'OPEN':'CLOSED';$('gateState').style.color=gate?'#4ade80':'#e2e8f0';
+ $('gateNote').textContent=gate?'Barrier is open (Arduino servo active)':'Barrier is closed';
+}
+function setConnection(ok,msg){$('connectionBadge').textContent=ok?'CONNECTED':'NOT CONNECTED';$('connectionBadge').style.background=ok?'#166534':'#ffffff18';$('connectionText').textContent=msg;$('statusDot').style.background=ok?'#22c55e':'#f59e0b';}
+function parseLine(line){const p=line.trim().split(',');if(p.length!==5||p[0]!=='PARKING')return;const v=p.slice(1).map(Number);if(v.some(x=>x!==0&&x!==1))return;/* Arduino order: A1, B1, C1, gate */gotData=true;setConnection(true,'Live data: '+line.trim());update(!!v[0],!!v[1],!!v[2],!!v[3]);}
+async function ch340Control(request,value,index){const r=await usbDevice.controlTransferOut({requestType:'vendor',recipient:'device',request,value,index});if(r.status!=='ok')throw new Error('CH340 control request failed: '+request.toString(16));}
+async function initCH340(){
+ await usbDevice.controlTransferIn({requestType:'vendor',recipient:'device',request:0x5F,value:0,index:0},2);
+ await ch340Control(0xA1,0,0); // initialize serial interface
+ await ch340Control(0x9A,0x1312,0xB282); // 9600 baud divisor
+ await ch340Control(0x9A,0x2518,0x00C3); // 8 data bits, no parity, 1 stop bit; RX/TX enabled
+ await ch340Control(0xA4,0xFF9F,0); // DTR and RTS on
+}
+async function connectArduino(){
+ if(!window.isSecureContext||location.protocol==='content:'||location.protocol==='file:'){setConnection(false,'Do not open this as a phone file. Upload it to an https website and open that link in Chrome.');return;}
+ if(!('usb' in navigator)){setConnection(false,'WebUSB is not available. Open this page in Chrome on Android.');return;}
+ try{
+  // The adapter is the CH340/CH341 USB serial bridge confirmed on your phone.
+  usbDevice=await navigator.usb.requestDevice({filters:[{vendorId:0x1A86,productId:0x7523}]});
+  await usbDevice.open();if(!usbDevice.configuration)await usbDevice.selectConfiguration(1);
+  const iface=usbDevice.configuration.interfaces.find(i=>i.alternates.some(a=>a.endpoints.some(e=>e.direction==='in'&&e.type==='bulk')));
+  if(!iface)throw new Error('No USB serial interface found.');
+  usbInterface=iface.interfaceNumber;await usbDevice.claimInterface(usbInterface);
+  const alt=iface.alternates[0];const ep=alt.endpoints.find(e=>e.direction==='in'&&e.type==='bulk');
+  if(!ep)throw new Error('No incoming data endpoint found.');inEndpoint=ep.endpointNumber;
+  await initCH340();reading=true;$('connectBtn').disabled=true;
+  setConnection(true,'Connected to CH340. Receiving live Arduino data at 9600 baud.');
+  let buffer='';gotData=false;setTimeout(()=>{if(reading&&!gotData)setConnection(true,'Connected, but no PARKING data yet. Upload the matching Arduino sketch and check 9600 baud.');},6000);
+  while(reading&&usbDevice){const result=await usbDevice.transferIn(inEndpoint,64);if(result.status!=='ok'||!result.data)continue;const bytes=new Uint8Array(result.data.buffer,result.data.byteOffset,result.data.byteLength);buffer+=new TextDecoder().decode(bytes);const lines=buffer.split(/\r?\n/);buffer=lines.pop();for(const line of lines)parseLine(line);}
+ }catch(e){setConnection(false,'Connection failed: '+(e.message||e.name)+'. Disconnect Serial USB Terminal first, then retry.');await disconnectArduino();}
+}
+async function disconnectArduino(){reading=false;$('connectBtn').disabled=false;if(usbDevice){try{if(usbInterface!==null)await usbDevice.releaseInterface(usbInterface);}catch(e){}try{await usbDevice.close();}catch(e){}}usbDevice=null;usbInterface=null;inEndpoint=null;}
+$('connectBtn').addEventListener('click',connectArduino);
+$('demoBtn').addEventListener('click',()=>{if(demoTimer){clearInterval(demoTimer);demoTimer=null;$('demoBtn').textContent='Start demo mode';setConnection(false,'Demo mode stopped.');return;}if(usbDevice){setConnection(false,'Disconnect Arduino before starting demo mode.');return;}$('demoBtn').textContent='Stop demo mode';setConnection(true,'DEMO MODE — simulated values, not live Arduino data.');let step=0;const samples=[[0,0,0,0],[1,0,0,0],[1,1,0,1],[1,1,1,0],[0,1,1,0],[0,0,1,1]];const run=()=>{const v=samples[step++%samples.length];update(!!v[0],!!v[1],!!v[2],!!v[3]);};run();demoTimer=setInterval(run,2200);});
+if('usb'in navigator)navigator.usb.addEventListener('disconnect',e=>{if(usbDevice&&e.device===usbDevice){reading=false;usbDevice=null;setConnection(false,'Arduino disconnected.');$('connectBtn').disabled=false;}});
+</script>
+</body>
+</html>
